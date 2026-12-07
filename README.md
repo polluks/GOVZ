@@ -175,11 +175,13 @@ of 8×8 pixels → a 256×128 window) on the VDC. Register settings:
 |----------|-------|---------|
 | R1 (HD)  | `$20` (32) | 32 characters wide |
 | R6 (VD)  | `$10` (16) | 16 character rows |
+| R9 (CTV) | `$07`      | 8 scan lines/row (16 bytes/char) — set explicitly |
 | R10 (CM) | `$20`      | cursor off |
 | R12/R13  | `$0000`    | display starts at VDC `$0000` |
 | R25      | `$00`      | text mode, attributes off (one byte per cell, colours from R26) |
 | R26      | `$54`      | foreground 5 = light green, background 4 = green |
 | R27 (AI) | `$00`      | row stride = R1 = 32 bytes |
+| R28 (CB) | `$20`      | character set base = `$2000` — set explicitly |
 
 Registers left at the KERNAL 80-column defaults, which are compatible with this
 mode:
@@ -187,8 +189,8 @@ mode:
 | Register | Default | Meaning |
 |----------|---------|---------|
 | R22      | `$78`   | character width-1 = 7 → 8 pixels wide |
-| R9       | `$07`   | 8 scan lines per row (`< 16` → 16 bytes/char) |
-| R28      | `$20`   | character set at VDC `$2000` |
+| R0       | `$7E`   | horizontal total (unchanged) |
+| R2       | `$66`   | horizontal sync position (unchanged) |
 
 VDC RAM layout used:
 

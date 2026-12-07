@@ -140,7 +140,8 @@ asm = r""";=====================================================================
 ;   * MC6847 text colours: green on dark green
 ;
 ; The screen matrix is built at VDC $0000 and the character set at VDC
-; $2000 (where the C128 KERNAL already keeps its character set).
+; $2000. R9 is set to 7 (8 scan lines/row, so 16 bytes per glyph) and R28
+; to $20 (character set base $2000); both must match the glyph layout.
 ;
 ; The VDC advances the screen pointer by R1 (horizontal displayed) plus
 ; R27 (extra address increment per row) after every character row, so
@@ -170,6 +171,7 @@ VDC_D   = $d601             ; register data
 ;--- VDC register numbers -------------------------------------------
 R_HD    = 1                 ; horizontal displayed
 R_VD    = 6                 ; vertical displayed
+R_CTV   = 9                 ; character total vertical (scan lines - 1)
 R_CM    = 10                ; cursor mode / start scan
 R_DSHI  = 12                ; display start address, high
 R_DSLO  = 13                ; display start address, low
@@ -178,6 +180,7 @@ R_UALO  = 19                ; update address, low
 R_MODE  = 25                ; text/attributes/semigraphics/double pixel
 R_COL   = 26                ; foreground/background colour (RGBI)
 R_AIR   = 27                ; additional address increment per row
+R_CSET  = 28                ; character set start address (bits 7-5 = A15-A13)
 R_DATA  = 31                ; data register
 
 ;--- constants -------------------------------------------------------
@@ -199,6 +202,11 @@ COLOR   = $54               ; RGBI: fg = 5 light green, bg = 4 dark green
         ldx #R_VD
         jsr wreg
 
+;--- 8 scan lines per row (16 bytes/char); must be < 16 --------------
+        lda #$07
+        ldx #R_CTV
+        jsr wreg
+
 ;--- cursor off -----------------------------------------------------
         lda #$20
         ldx #R_CM
@@ -217,6 +225,11 @@ COLOR   = $54               ; RGBI: fg = 5 light green, bg = 4 dark green
 ;--- row stride = R_HD (32) + R_AIR, so R_AIR must be 0 -------------
         lda #0
         ldx #R_AIR
+        jsr wreg
+
+;--- character set at VDC $2000 (R28 bits 7-5 = A15-A13) -------------
+        lda #>CHARSET
+        ldx #R_CSET
         jsr wreg
 
 ;--- display start address = $0000 ----------------------------------
